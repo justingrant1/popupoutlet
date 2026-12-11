@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     automatic_tax: { enabled: false },
     success_url: `${siteUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${siteUrl()}/checkout/cancel`,
-    metadata: { source: "modernpower-demo" },
+    metadata: { source: "popupoutlet" },
   });
 
   // Record a pending order (best-effort; ignore if Supabase not configured).

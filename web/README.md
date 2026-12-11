@@ -37,6 +37,14 @@ Edit `web/.env.local` (already scaffolded):
 - `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`
 - `NEXT_PUBLIC_SITE_URL` (http://localhost:3000 for local)
 
+> 💳 **Test vs. live Stripe keys:** `sk_test_…` / `pk_test_…` keys run Stripe in test mode —
+> Apple Pay shows "(won't be charged)" and **no real money moves**. For production (Vercel)
+> use `sk_live_…`, `pk_live_…` and the signing secret from a **live-mode** webhook endpoint
+> (`https://popupoutlet.com/api/webhook`, event `checkout.session.completed`). Keep test
+> keys only in your local `.env.local`. `NEXT_PUBLIC_*` variables must be saved as **Config**
+> (not Secret) in Vercel, and you must redeploy after changing env vars.
+> In production the webhook rejects requests when `STRIPE_WEBHOOK_SECRET` is missing.
+
 > ⚠️ **Security:** the keys currently in `.env.local` were shared in chat and should be
 > considered compromised. Rotate them (Supabase → Project Settings → API → *Reset*, and
 > Stripe → Developers → API keys → *Roll*) before using anything beyond local testing.

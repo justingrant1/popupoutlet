@@ -16,9 +16,15 @@ export async function POST(req: NextRequest) {
   try {
     if (sig && secret) {
       event = stripe.webhooks.constructEvent(raw, sig, secret);
-    } else {
-      // Dev fallback if no signing secret configured.
+    } else if (process.env.NODE_ENV !== "production") {
+      // Dev-only fallback if no signing secret configured.
       event = JSON.parse(raw);
+    } else {
+      // Never accept unverified webhook payloads in production.
+      return NextResponse.json(
+        { error: "Webhook signature verification is not configured" },
+        { status: 400 }
+      );
     }
   } catch (err: any) {
     return NextResponse.json({ error: `Webhook Error: ${err.message}` }, { status: 400 });
