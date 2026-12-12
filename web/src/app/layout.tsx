@@ -8,7 +8,14 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import JsonLd from "@/components/JsonLd";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  SUPPORT_EMAIL,
+  PHONE_TEL,
+  ADDRESS,
+} from "@/lib/seo";
 
 
 export const metadata: Metadata = {
@@ -71,6 +78,26 @@ const orgLd = {
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
+  email: SUPPORT_EMAIL,
+  telephone: PHONE_TEL,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: ADDRESS.street,
+    addressLocality: ADDRESS.city,
+    addressRegion: ADDRESS.region,
+    postalCode: ADDRESS.postalCode,
+    addressCountry: ADDRESS.country,
+  },
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: PHONE_TEL,
+      email: SUPPORT_EMAIL,
+      areaServed: "US",
+      availableLanguage: "English",
+    },
+  ],
   sameAs: [] as string[],
 };
 

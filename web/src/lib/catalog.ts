@@ -1,5 +1,6 @@
 import catalogJson from "@/data/catalog.json";
 import specsJson from "@/data/specs.json";
+import { variantCompareAt, variantLabel } from "./variants";
 
 
 export type Variant = {
@@ -11,6 +12,16 @@ export type Variant = {
   primary_image: string;
   images: string[];
   source_handle: string;
+  /** Original (pre-discount) price — only present when the discount is real. */
+  compare_at_price?: string | null;
+  /** Manufacturer barcode (UPC/EAN), if known. Emitted as g:gtin when present. */
+  gtin?: string;
+  /** Flat option fields (V16/V15/V3C/Point Pod) */
+  power?: string;
+  /** Shopify-style option fields (Hubbell, single-variant products) */
+  title?: string;
+  option1?: string | null;
+  option2?: string | null;
 };
 
 export type RawProduct = {
@@ -110,34 +121,32 @@ export function categoryOf(p: RawProduct): string[] {
   return Array.from(new Set(cats));
 }
 
+/* -------- sale pricing: ONLY real compare-at prices (never calculated/invented) -------- */
+function cheapestVariant(p: RawProduct): Variant | undefined {
+  return p.variants.reduce<Variant | undefined>((best, v) => {
+    const price = parseFloat(v.price);
+    if (!isFinite(price)) return best;
+    return !best || price < parseFloat(best.price) ? v : best;
+  }, undefined);
+}
+
 export function isOnSale(p: RawProduct): boolean {
-  return p.collections.some((c) => /(\d+)PCOFF/i.test(c) || /sale/i.test(c));
+  return p.variants.some((v) => variantCompareAt(v) !== null);
+}
+
+/** Original price of the cheapest variant (what the product card shows), or null. */
+export function compareAtPrice(p: RawProduct): number | null {
+  const v = cheapestVariant(p);
+  return v ? variantCompareAt(v) : null;
 }
 
 export function saleDiscountPct(p: RawProduct): number {
-  let pct = 0;
-  for (const c of p.collections) {
-    const m = c.match(/(\d+)PCOFF/i);
-    if (m) pct = Math.max(pct, parseInt(m[1], 10));
-  }
-  return pct;
+  const v = cheapestVariant(p);
+  const was = v ? variantCompareAt(v) : null;
+  if (!v || !was) return 0;
+  return Math.round((1 - parseFloat(v.price) / was) * 100);
 }
 
-export function compareAtPrice(p: RawProduct): number | null {
-  const pct = saleDiscountPct(p);
-  if (!pct) return null;
-  // current price is the sale price; compute original
-  return Math.round((p.price_min / (1 - pct / 100)) * 100) / 100;
-}
-
-/* -------- deterministic pseudo-rating (until real reviews) -------- */
-export function ratingFor(handle: string): { rating: number; count: number } {
-  let h = 0;
-  for (let i = 0; i < handle.length; i++) h = (h * 31 + handle.charCodeAt(i)) >>> 0;
-  const rating = 4.6 + (h % 4) / 10; // 4.6 - 4.9
-  const count = 80 + (h % 800);
-  return { rating: Math.round(rating * 10) / 10, count };
-}
 
 /* -------- public API -------- */
 export function allProducts(): RawProduct[] {
@@ -196,7 +205,7 @@ export function priceLookup(sku: string): ResolvedItem | null {
         handle: p.handle,
         sku: v.sku,
         title: p.title,
-        variant: v.color || "",
+        variant: variantLabel(p, v),
         price: parseFloat(v.price) || p.price_min,
         image: imgPath(v.primary_image || ""),
       };

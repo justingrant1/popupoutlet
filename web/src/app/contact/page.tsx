@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SUPPORT_EMAIL } from "@/lib/seo";
+import { ADDRESS, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -24,6 +24,26 @@ export default function ContactPage() {
             {SUPPORT_EMAIL}
           </a>
           . We typically reply within 1 business day.
+        </p>
+
+        <h3>Phone</h3>
+        <p>
+          Call us at{" "}
+          <a href={`tel:${PHONE_TEL}`} style={{ textDecoration: "underline" }}>
+            {PHONE_DISPLAY}
+          </a>
+          .
+        </p>
+
+        <h3>Business address</h3>
+        <p>
+          PopupOutlet
+          <br />
+          {ADDRESS.street}
+          <br />
+          {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+          <br />
+          United States
         </p>
 
         <h3>Customer support hours</h3>

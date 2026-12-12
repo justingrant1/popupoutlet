@@ -517,6 +517,7 @@
         "option2": null,
         "sku": "V15PW-US",
         "price": "89.95",
+        "compare_at_price": "129.95",
         "available": true,
         "image_folder": "images/v15-white-pop-up-outlet",
         "primary_image": "images/v15-white-pop-up-outlet/01-modern-power-web-V15PW-US-primary-image-whitebg.webp",

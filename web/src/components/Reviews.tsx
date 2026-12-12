@@ -1,50 +1,47 @@
-import { supabasePublic, type Review } from "@/lib/supabase";
+import { publishedReviews, type RatingSummary } from "@/lib/supabase";
+import ReviewForm from "./ReviewForm";
 
 function Stars({ rating }: { rating: number }) {
   const full = Math.round(rating);
   return <span className="stars">{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
 }
 
-async function loadReviews(handle: string): Promise<Review[]> {
-  try {
-    const sb = supabasePublic();
-    const { data, error } = await sb
-      .from("reviews")
-      .select("*")
-      .eq("product_handle", handle)
-      .order("created_at", { ascending: false })
-      .limit(20);
-    if (error) return [];
-    return (data as Review[]) || [];
-  } catch {
-    return [];
-  }
-}
+export default async function Reviews({
+  handle,
+  title,
+  summary,
+}: {
+  handle: string;
+  title: string;
+  summary?: RatingSummary;
+}) {
+  const reviews = await publishedReviews(handle);
 
-export default async function Reviews({ handle }: { handle: string }) {
-  const reviews = await loadReviews(handle);
   if (!reviews.length) {
     return (
-      <div className="container reviews">
-        <h2>Reviews</h2>
-        <p className="muted">
-          No reviews loaded yet. Run <code>npm run seed:reviews</code> after creating the Supabase
-          <code> reviews</code> table.
+      <div className="container reviews" id="reviews">
+        <h2>Customer reviews</h2>
+        <p className="muted" style={{ marginBottom: 16 }}>
+          There are no reviews yet. Bought this product? Be the first to share your experience.
         </p>
+        <ReviewForm handle={handle} productTitle={title} />
       </div>
     );
   }
 
-  const avg = reviews.reduce((n, r) => n + r.rating, 0) / reviews.length;
+  const avg = summary?.rating ?? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length;
+  const count = summary?.count ?? reviews.length;
 
   return (
-    <div className="container reviews">
+    <div className="container reviews" id="reviews">
       <h2>Customer reviews</h2>
       <div className="review-summary">
         <div className="big">{avg.toFixed(1)}</div>
         <div>
           <Stars rating={avg} />
-          <div className="muted">{reviews.length} reviews</div>
+          <div className="muted">
+            {count} review{count === 1 ? "" : "s"}
+          </div>
         </div>
       </div>
       {reviews.map((r) => (
@@ -57,10 +54,14 @@ export default async function Reviews({ handle }: { handle: string }) {
           <div className="rtitle">{r.title}</div>
           <div className="rbody">{r.body}</div>
           {r.created_at && (
-            <div className="date">{new Date(r.created_at).toLocaleDateString()}</div>
+            <div className="date">{new Date(r.created_at).toLocaleDateString("en-US")}</div>
           )}
         </div>
       ))}
+      <div style={{ marginTop: 24 }}>
+        <ReviewForm handle={handle} productTitle={title} />
+      </div>
     </div>
   );
 }
+

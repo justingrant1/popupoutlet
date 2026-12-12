@@ -3,12 +3,16 @@ import ProductCard from "@/components/ProductCard";
 import JsonLd from "@/components/JsonLd";
 import { allProducts, productsInCategory, imgPath } from "@/lib/catalog";
 import { absUrl } from "@/lib/seo";
+import { ratingSummaries } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export const revalidate = 600; // pick up newly published reviews within 10 minutes
+
+export default async function HomePage() {
+  const ratings = await ratingSummaries();
   const products = allProducts();
   const bestSellers = productsInCategory("gas-strut").slice(0, 4);
 
@@ -64,7 +68,7 @@ export default function HomePage() {
             </div>
             <div className="grid">
               {bestSellers.map((p) => (
-                <ProductCard key={p.handle} p={p} />
+                <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
               ))}
             </div>
           </div>
@@ -79,7 +83,7 @@ export default function HomePage() {
           </div>
           <div className="grid">
             {products.map((p) => (
-              <ProductCard key={p.handle} p={p} />
+              <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
             ))}
           </div>
         </div>

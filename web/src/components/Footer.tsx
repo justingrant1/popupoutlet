@@ -1,3 +1,5 @@
+import { ADDRESS_LINE, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL } from "@/lib/seo";
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -11,6 +13,11 @@ export default function Footer() {
             <p style={{ maxWidth: 320 }}>
               Premium pop-up power outlets for kitchens, islands, offices and workspaces.
               Flush-mount design, fast USB-C charging, wireless Qi and UL-approved builds.
+            </p>
+            <p style={{ marginTop: 12, lineHeight: 1.6 }}>
+              <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
+              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+              <span>{ADDRESS_LINE}</span>
             </p>
           </div>
           <div>
@@ -34,8 +41,7 @@ export default function Footer() {
 
         </div>
         <p style={{ marginTop: 30, fontSize: 12 }}>
-          © {new Date().getFullYear()} PopupOutlet (demo store). Prices in USD.
-
+          © {new Date().getFullYear()} PopupOutlet. All prices in USD.
         </p>
       </div>
     </footer>

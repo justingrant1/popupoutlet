@@ -21,7 +21,8 @@ web/
   src/components/*           # Header, Footer, Cart, ProductCard, ProductView, Reviews
   src/app/*                  # home, collections/[slug], products/[handle], checkout, api
   supabase/schema.sql        # tables + RLS
-  scripts/seed-reviews.ts    # AI-generated reviews seeder
+  src/lib/variants.ts        # variant option/label/price helpers (shared by feed + product page)
+  src/app/api/reviews/       # customer review submissions (moderated / verified-buyer)
 public/images/*             # downloaded product media
 ```
 
@@ -55,11 +56,19 @@ In the Supabase dashboard → **SQL Editor**, paste and run `web/supabase/schema
 This creates `reviews`, `orders`, `order_items` with row-level security (reviews are
 publicly readable; orders are service-role only).
 
-## 4. Seed reviews (AI-generated)
-```bash
-npm run seed:reviews
-```
-Creates 4–7 realistic verified reviews per product. Re-running replaces them.
+## 4. Reviews (real customers only)
+There is no seeded/fake review data: star ratings appear **only** from real reviews.
+Customers submit them with the "Write a review" form on each product page (`POST /api/reviews`):
+
+- **Verified buyer** — the email matches a *paid* order containing that product → saved as
+  `verified = true`, `status = 'published'` and shown immediately.
+- **Everyone else** — saved as `status = 'pending'`. Approve it in Supabase → Table Editor →
+  `reviews` → set `status` to `published` (shows within ~10 min, or instantly for verified ones).
+- One review per email per product; the email is private and never exposed publicly.
+
+If your `reviews` table already existed, re-run `web/supabase/schema.sql` — it upgrades the table
+in place (existing rows become `pending` until you publish them). If you ever loaded AI-generated
+reviews, delete them with the commented SQL at the bottom of that file.
 
 ## 5. Run
 ```bash
@@ -98,11 +107,20 @@ The app auto-generates a Google Merchant product feed from `catalog.json` at:
 https://popupoutlet.com/feed.xml
 ```
 
-It emits **one entry per variant** (Black / Silver), grouped with `item_group_id`,
-with `title`, `description`, `link`, `image_link` (+ additional images), `price`,
-`sale_price` (when on sale), `availability`, `brand`, `mpn` (= SKU), `condition`,
-`google_product_category`, and `identifier_exists=false` (these are custom-brand
-goods with no GTIN/UPC — this prevents "missing GTIN" disapprovals).
+It emits **one entry per variant** (color / power / mount type), grouped with `item_group_id`.
+Each entry links to its own variant page (`/products/<handle>?variant=<SKU>`), so the price,
+color and stock status Google crawls match the feed exactly. Fields: unique `title`,
+`description`, `link`, `image_link` (+ additional), `price` / `sale_price`, `availability`
+(`backorder` + `availability_date` for made-to-order variants), `brand`, `mpn` (= SKU),
+`condition`, `google_product_category` (1869 outlets, 6806 hole saw), `color`, and free-US
+`shipping`.
+
+- **Sale prices are only sent when the catalog has a real `compare_at_price`** (currently just
+  `V15PW-US`). Never calculate a "was" price — Google treats fake discounts as misrepresentation.
+- **Identifiers:** Modern Power Solutions products send `identifier_exists=false`. Hubbell and
+  Point Pod are real manufacturers with barcodes, so they send brand + MPN; to remove the
+  "missing GTIN" warning, add a `"gtin": "<UPC/EAN>"` to each of their variants in
+  `src/data/catalog.json` and it will be emitted as `g:gtin` automatically.
 
 ### One-time setup (done outside the code)
 1. **Domain:** point `popupoutlet.com` at Vercel (Settings → Domains) and set
@@ -119,7 +137,13 @@ goods with no GTIN/UPC — this prevents "missing GTIN" disapprovals).
    appear in the free Google Shopping tab. (Shopping *ads* are optional and require a
    linked Google Ads campaign.)
 
-> No GTINs: expect a non-blocking "limited performance without GTIN" warning — normal
-> for custom brands; items still list.
+> Merchant Center business info must match the site: **PopupOutlet, 300 NE 59th Ter, Miami, FL
+> 33137, 1 (800) 495-7375, support@popupoutlet.com** (see `src/lib/seo.ts`).
+>
+> Also make sure production uses **live** Stripe keys and `SUPABASE_SERVICE_ROLE_KEY` is set in
+> Vercel (reviews and order verification need it), then redeploy.
+>
+> Missing GTINs: Hubbell/Point Pod items may show a non-blocking "limited performance without
+> GTIN" notice until you add their barcodes (see above); items still list.
 
 

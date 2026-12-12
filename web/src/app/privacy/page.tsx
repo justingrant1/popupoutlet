@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SUPPORT_EMAIL } from "@/lib/seo";
+import { ADDRESS_LINE, PHONE_DISPLAY, SUPPORT_EMAIL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -66,7 +66,14 @@ export default function PrivacyPage() {
           <a href={`mailto:${SUPPORT_EMAIL}`} style={{ textDecoration: "underline" }}>
             {SUPPORT_EMAIL}
           </a>
-          .
+          , call {PHONE_DISPLAY}, or write to PopupOutlet, {ADDRESS_LINE}.
+        </p>
+
+        <h3>Customer reviews</h3>
+        <p>
+          If you submit a product review we store your name, review text and email address. Your
+          email is used only to confirm that you are a verified buyer and to prevent duplicate
+          reviews; it is never published. Your name and review are displayed on the product page.
         </p>
       </div>
     </div>

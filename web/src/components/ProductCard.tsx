@@ -1,17 +1,21 @@
 import Link from "next/link";
-import { RawProduct, money, imgPath, ratingFor, isOnSale, compareAtPrice, saleDiscountPct } from "@/lib/catalog";
+import { RawProduct, money, imgPath, isOnSale, compareAtPrice, saleDiscountPct } from "@/lib/catalog";
+import { variantColor } from "@/lib/variants";
+import type { RatingSummary } from "@/lib/supabase";
 
 function Stars({ rating }: { rating: number }) {
   const full = Math.round(rating);
   return <span className="stars">{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
 }
 
-export default function ProductCard({ p }: { p: RawProduct }) {
-  const r = ratingFor(p.handle);
+/** `r` is the real rating from published reviews; omitted/undefined → no stars are shown. */
+export default function ProductCard({ p, r }: { p: RawProduct; r?: RatingSummary }) {
   const sale = isOnSale(p);
   const was = compareAtPrice(p);
   const pct = saleDiscountPct(p);
-  const swatches = p.variants.map((v) => v.color).filter(Boolean);
+  const swatches = Array.from(
+    new Set(p.variants.map((v) => variantColor(p, v)).filter(Boolean))
+  );
 
   return (
     <Link href={`/products/${p.handle}`} className="card">
@@ -22,9 +26,11 @@ export default function ProductCard({ p }: { p: RawProduct }) {
       <div className="body">
         <div className="type">{p.product_type}</div>
         <div className="name">{p.title}</div>
-        <div className="rating">
-          <Stars rating={r.rating} /> {r.rating} ({r.count})
-        </div>
+        {r && r.count > 0 && (
+          <div className="rating">
+            <Stars rating={r.rating} /> {r.rating.toFixed(1)} ({r.count})
+          </div>
+        )}
         {swatches.length > 1 && (
           <div className="swatches">
             {swatches.map((c) => (
@@ -51,7 +57,9 @@ function colorHex(name: string): string {
   if (n.includes("black")) return "#1a1a1a";
   if (n.includes("silver")) return "#c8ccd1";
   if (n.includes("white")) return "#f4f4f4";
-  if (n.includes("gold")) return "#c9a227";
+  if (n.includes("gold") || n.includes("brass")) return "#c9a227";
+  if (n.includes("bronze")) return "#8c6a3f";
+  if (n.includes("nickel") || n.includes("chrome") || n.includes("alumin")) return "#b8bcc2";
   if (n.includes("grey") || n.includes("gray")) return "#8a8f98";
   return "#999";
 }

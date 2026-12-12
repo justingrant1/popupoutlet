@@ -5,6 +5,9 @@ import ProductCard from "@/components/ProductCard";
 import JsonLd from "@/components/JsonLd";
 import { CATEGORIES, productsInCategory, imgPath } from "@/lib/catalog";
 import { absUrl } from "@/lib/seo";
+import { ratingSummaries } from "@/lib/supabase";
+
+export const revalidate = 600; // pick up newly published reviews within 10 minutes
 
 export function generateStaticParams() {
   return CATEGORIES.filter((c) => c.slug !== "all").map((c) => ({ slug: c.slug }));
@@ -32,10 +35,11 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function CollectionPage({ params }: { params: { slug: string } }) {
+export default async function CollectionPage({ params }: { params: { slug: string } }) {
   const cat = CATEGORIES.find((c) => c.slug === params.slug);
   if (!cat) notFound();
   const products = productsInCategory(params.slug);
+  const ratings = await ratingSummaries();
 
   const collectionLd = {
     "@context": "https://schema.org",
@@ -82,7 +86,7 @@ export default function CollectionPage({ params }: { params: { slug: string } })
         ) : (
           <div className="grid">
             {products.map((p) => (
-              <ProductCard key={p.handle} p={p} />
+              <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
             ))}
           </div>
         )}

@@ -4,13 +4,22 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
 import type { RawProduct, Spec, Variant } from "@/lib/catalog";
+import {
+  brandOf,
+  pickVariantIndex,
+  variantCompareAt,
+  variantLabel,
+  variantOptionList,
+  variantPath,
+} from "@/lib/variants";
 
 type Props = {
   product: RawProduct;
   spec?: Spec;
-  was: number | null;
-  pct: number;
-  rating: { rating: number; count: number };
+  /** Real rating from published reviews; undefined when the product has none yet. */
+  rating?: { rating: number; count: number };
+  /** Index of the variant to open on (from ?variant=SKU). */
+  initialVariantIdx?: number;
   bundle: { handle: string; title: string; price: number; image: string; sku: string; variant: string } | null;
 };
 
@@ -24,9 +33,9 @@ function yn(v?: boolean) {
   return v ? "Yes" : "—";
 }
 
-export default function ProductView({ product, spec, was, pct, rating, bundle }: Props) {
+export default function ProductView({ product, spec, rating, initialVariantIdx = 0, bundle }: Props) {
   const { add, setOpen } = useCart();
-  const [variantIdx, setVariantIdx] = useState(0);
+  const [variantIdx, setVariantIdx] = useState(initialVariantIdx);
   const [imgIdx, setImgIdx] = useState(0);
   const [qty, setQty] = useState(1);
   const [addBundle, setAddBundle] = useState(false);
@@ -34,14 +43,27 @@ export default function ProductView({ product, spec, was, pct, rating, bundle }:
   const variant: Variant = product.variants[variantIdx];
   const images = variant.images?.length ? variant.images : [variant.primary_image];
   const price = parseFloat(variant.price) || product.price_min;
+  // Only a real compare-at price from the catalog is ever shown as a strikethrough.
+  const was = variantCompareAt(variant);
+  const pct = was ? Math.round((1 - price / was) * 100) : 0;
 
-  const colorOption = product.options.find((o) => /colou?r/i.test(o.name));
+  // One selector per product option (Color, Power, Mounting Option, …) that has a real choice.
+  const currentOptions = variantOptionList(product, variant);
+  const optionGroups = product.options
+    .filter((o) => o.name.toLowerCase() !== "title" && o.values.length > 1)
+    .map((o) => ({
+      name: o.name,
+      values: o.values,
+      selected: currentOptions.find((c) => c.name === o.name)?.value,
+    }));
 
-  function selectVariant(color: string) {
-    const idx = product.variants.findIndex((v) => v.color === color);
+  function selectOption(name: string, value: string) {
+    const idx = pickVariantIndex(product, variant, name, value);
     if (idx >= 0) {
       setVariantIdx(idx);
       setImgIdx(0);
+      // Keep the URL in sync so the page can be shared/bookmarked on this exact variant.
+      window.history.replaceState(null, "", variantPath(product, product.variants[idx]));
     }
   }
 
@@ -51,7 +73,7 @@ export default function ProductView({ product, spec, was, pct, rating, bundle }:
         handle: product.handle,
         sku: variant.sku,
         title: product.title,
-        variant: variant.color || "",
+        variant: variantLabel(product, variant),
         price,
         image: imgPath(variant.primary_image),
       },
@@ -120,13 +142,15 @@ export default function ProductView({ product, spec, was, pct, rating, bundle }:
         {/* buy box */}
         <div>
           <div className="type" style={{ textTransform: "uppercase", letterSpacing: ".06em", fontSize: 12, color: "var(--ink-soft)", fontWeight: 700 }}>
-            {product.vendor}
+            {brandOf(product)}
           </div>
           <h1>{product.title}</h1>
-          <div className="rating">
-            <span className="stars">{"★".repeat(Math.round(rating.rating))}{"☆".repeat(5 - Math.round(rating.rating))}</span>{" "}
-            {rating.rating} · {rating.count} reviews
-          </div>
+          {rating && rating.count > 0 && (
+            <a href="#reviews" className="rating" style={{ display: "block", color: "inherit" }}>
+              <span className="stars">{"★".repeat(Math.round(rating.rating))}{"☆".repeat(5 - Math.round(rating.rating))}</span>{" "}
+              {rating.rating.toFixed(1)} · {rating.count} review{rating.count === 1 ? "" : "s"}
+            </a>
+          )}
 
           <div className="price-row">
             <span className="price-now">{money(price)}</span>
@@ -134,22 +158,26 @@ export default function ProductView({ product, spec, was, pct, rating, bundle }:
             {pct > 0 && <span className="save">Save {pct}%</span>}
           </div>
 
-          {colorOption && colorOption.values.length > 1 && (
-            <div className="opt-group">
-              <div className="label">Color: {variant.color}</div>
+          {optionGroups.map((g) => (
+            <div className="opt-group" key={g.name}>
+              <div className="label">
+                {g.name}: {g.selected}
+              </div>
               <div className="opt-values">
-                {colorOption.values.map((c) => (
+                {g.values.map((val) => (
                   <button
-                    key={c}
-                    className={variant.color === c ? "active" : ""}
-                    onClick={() => selectVariant(c)}
+                    key={val}
+                    type="button"
+                    className={g.selected === val ? "active" : ""}
+                    aria-pressed={g.selected === val}
+                    onClick={() => selectOption(g.name, val)}
                   >
-                    {c}
+                    {val}
                   </button>
                 ))}
               </div>
             </div>
-          )}
+          ))}
 
           <div className="opt-group">
             <div className="label">Quantity</div>
@@ -189,7 +217,12 @@ export default function ProductView({ product, spec, was, pct, rating, bundle }:
             </button>
           </div>
 
-          {!variant.available && <div className="notice">This variant is currently made to order.</div>}
+          {!variant.available && (
+            <div className="notice">
+              This variant is made to order. Order now and we&apos;ll ship it as soon as it&apos;s ready
+              (see our <Link href="/shipping" style={{ textDecoration: "underline" }}>shipping policy</Link>).
+            </div>
+          )}
 
           {product.key_features?.length > 0 && (
             <ul className="features">
