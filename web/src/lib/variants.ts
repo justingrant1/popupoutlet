@@ -5,14 +5,15 @@
 import type { RawProduct, Variant } from "./catalog";
 
 /**
- * Brand shown to shoppers and sent to Google. A few scraped products carry a SKU in the
- * vendor field (e.g. the GFCI adapter's vendor is "GFCI01") — those are Modern Power Solutions.
+ * Brand shown to shoppers and sent to Google. Our own products use "PopupOutlet"; Hubbell and
+ * Point Pod keep their manufacturer names. A few products carry a SKU in the vendor field
+ * (e.g. the GFCI adapter's vendor is "GFCI01") — those fall back to PopupOutlet.
  */
 export function brandOf(p: RawProduct): string {
   const vendor = (p.vendor || "").trim();
   const looksLikeSku =
     !vendor || p.variants.some((v) => v.sku.toLowerCase() === vendor.toLowerCase());
-  return looksLikeSku ? "Modern Power Solutions" : vendor;
+  return looksLikeSku ? "PopupOutlet" : vendor;
 }
 
 export type VariantOption = { name: string; value: string };

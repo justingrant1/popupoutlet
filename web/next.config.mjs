@@ -2,7 +2,6 @@
 const nextConfig = {
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "modernpower.solutions" },
       { protocol: "https", hostname: "smetwfuynkrmdlphqxkm.supabase.co" },
     ],
   },

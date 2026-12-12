@@ -1,7 +1,7 @@
-# Modern Power Solutions — Store (Next.js + Supabase + Stripe)
+# PopupOutlet — Store (Next.js + Supabase + Stripe)
 
-A production-style storefront rebuilt from the real product catalog scraped from
-`modernpower.solutions/collections/all`. Includes product pages with variant image
+A production-style storefront for the PopupOutlet product catalog.
+Includes product pages with variant image
 swapping, spec tables, "frequently bought together" bundles, a persistent cart,
 Supabase-backed reviews, and full Stripe Checkout.
 
@@ -117,7 +117,7 @@ color and stock status Google crawls match the feed exactly. Fields: unique `tit
 
 - **Sale prices are only sent when the catalog has a real `compare_at_price`** (currently just
   `V15PW-US`). Never calculate a "was" price — Google treats fake discounts as misrepresentation.
-- **Identifiers:** Modern Power Solutions products send `identifier_exists=false`. Hubbell and
+- **Identifiers:** PopupOutlet-brand products send `identifier_exists=false`. Hubbell and
   Point Pod are real manufacturers with barcodes, so they send brand + MPN; to remove the
   "missing GTIN" warning, add a `"gtin": "<UPC/EAN>"` to each of their variants in
   `src/data/catalog.json` and it will be emitted as `g:gtin` automatically.
