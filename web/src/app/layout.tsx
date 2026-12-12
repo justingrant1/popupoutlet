@@ -37,6 +37,8 @@ export const metadata: Metadata = {
     "recessed power outlet",
   ],
   alternates: { canonical: "/" },
+  // Google Search Console / Merchant Center site verification (renders <meta name="google-site-verification">)
+  verification: { google: "9yZ7PTp85HEIJ3MkT02l12JZJNVbR2kwgan8ir1sVqs" },
   robots: {
     index: true,
     follow: true,
