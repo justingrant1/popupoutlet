@@ -120,8 +120,12 @@ export async function POST(req: NextRequest) {
         }))
       );
     }
-  } catch {
-    // Supabase optional for checkout to work in demo mode.
+  } catch (err) {
+    // Never block a customer from paying because order bookkeeping failed: the webhook rebuilds the
+    // order + items from the Stripe session when payment completes (see api/webhook).
+    if (process.env.SKIP_SUPABASE_ORDERS !== "true") {
+      console.error("[checkout] pending order not recorded:", (err as Error)?.message);
+    }
   }
 
   return NextResponse.json({ url: session.url });
