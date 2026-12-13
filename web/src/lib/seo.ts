@@ -1,10 +1,14 @@
 /**
  * Central SEO configuration.
- * Set NEXT_PUBLIC_SITE_URL in production (e.g. https://popupoutlet.com).
+ * Primary host is https://www.popupoutlet.com (the apex 308-redirects to it in production).
+ * Set NEXT_PUBLIC_SITE_URL=https://www.popupoutlet.com in production. As a safety net, a stale
+ * apex value (https://popupoutlet.com) is upgraded to www here so canonicals, sitemap, robots,
+ * Open Graph, JSON-LD and the Merchant feed can never point at a host that redirects.
  */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://popupoutlet.com"
-).replace(/\/+$/, "");
+export const PRIMARY_ORIGIN = "https://www.popupoutlet.com";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || PRIMARY_ORIGIN)
+  .replace(/\/+$/, "")
+  .replace(/^https?:\/\/popupoutlet\.com$/i, PRIMARY_ORIGIN);
 
 /** Business/brand details used across SEO, structured data and the Merchant feed. */
 export const BRAND_FALLBACK = "PopupOutlet";
@@ -52,3 +56,28 @@ export function absUrl(path = "/"): string {
   if (/^https?:\/\//i.test(path)) return path;
   return SITE_URL + "/" + path.replace(/^\/+/, "");
 }
+
+/**
+ * Per-page canonical + Open Graph. Next.js replaces (not merges) `openGraph` between layout and
+ * page, so every indexable page passes the complete set through here.
+ */
+export function pageMeta(path: string, title: string, description: string, image?: string) {
+  const url = absUrl(path);
+  return {
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website" as const,
+      siteName: SITE_NAME,
+      locale: "en_US",
+      url,
+      title,
+      description,
+      ...(image ? { images: [{ url: image }] } : {}),
+    },
+  };
+}
+
+/** Utility pages: never indexed, never in the sitemap, no canonical to the homepage. */
+export const NOINDEX = {
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+};

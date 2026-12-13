@@ -1,48 +1,51 @@
-import { ADDRESS_LINE, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL } from "@/lib/seo";
+import Link from "next/link";
+import { ADDRESS, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL } from "@/lib/seo";
+import CompareButton from "./CompareButton";
 
 export default function Footer() {
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-grid">
+    <footer>
+      <div className="wrap">
+        <div className="foot">
           <div>
-            <div className="logo" style={{ marginBottom: 10 }}>
-              Popup<span style={{ color: "var(--accent)" }}>Outlet</span>
-            </div>
-
-            <p style={{ maxWidth: 320 }}>
-              Premium pop-up power outlets for kitchens, islands, offices and workspaces.
-              Flush-mount design, fast USB-C charging, wireless Qi and UL-approved builds.
-            </p>
-            <p style={{ marginTop: 12, lineHeight: 1.6 }}>
-              <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-              <span>{ADDRESS_LINE}</span>
+            <Link className="brand" href="/">
+              <img src="/mark.svg" alt="" width={36} height={36} />
+              Popup<span>Outlet</span>
+            </Link>
+            <p>
+              {ADDRESS.street}
+              <br />
+              {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
             </p>
           </div>
           <div>
-            <h4>Shop</h4>
-            <a href="/collections/gas-strut">Gas-Strut Lift</a>
-            <a href="/collections/motorized">Motorized</a>
-            <a href="/collections/hubbell">Hubbell</a>
-            <a href="/collections/accessories">Accessories</a>
+            <h3>Shop</h3>
+            <Link href="/collections/all">All products</Link>
+            <Link href="/collections/all?filter=Outlets">All outlets</Link>
+            <Link href="/collections/accessories">Accessories</Link>
+            <Link href="/collections/sale">Sale</Link>
+            <CompareButton>Compare models</CompareButton>
+            <Link href="/cart">Your cart</Link>
           </div>
           <div>
-            <h4>Support</h4>
-            <a href="/shipping">Shipping</a>
-            <a href="/returns">Returns &amp; refunds</a>
-            <a href="/contact">Contact</a>
+            <h3>Support</h3>
+            <Link href="/buying-guide">Buying guide</Link>
+            <Link href="/shipping">Shipping</Link>
+            <Link href="/returns">Returns &amp; refunds</Link>
+            <Link href="/contact">Contact us</Link>
+            <Link href="/trade">Trade pricing</Link>
           </div>
           <div>
-            <h4>Company</h4>
-            <a href="/privacy">Privacy policy</a>
-            <a href="/contact">Contact us</a>
+            <h3>Get in touch</h3>
+            <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
+            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            <p>Mon–Fri, 9 am–5 pm ET</p>
           </div>
-
         </div>
-        <p style={{ marginTop: 30, fontSize: 12 }}>
-          © {new Date().getFullYear()} PopupOutlet. All prices in USD.
-        </p>
+        <div className="legal">
+          <span>© {new Date().getFullYear()} PopupOutlet</span>
+          <Link href="/privacy">Privacy policy</Link>
+        </div>
       </div>
     </footer>
   );

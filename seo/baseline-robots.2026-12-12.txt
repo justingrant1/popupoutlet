@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /checkout/
+
+Host: https://popupoutlet.com/
+Sitemap: https://popupoutlet.com/sitemap.xml

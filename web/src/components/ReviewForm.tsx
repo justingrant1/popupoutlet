@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 
@@ -54,7 +54,7 @@ export default function ReviewForm({ handle, productTitle }: Props) {
         <strong>Thank you for your review!</strong>
         <p>
           {done === "published"
-            ? "Your verified-buyer review is live — it will appear on this page shortly."
+            ? "Your verified-buyer review is live â€” it will appear on this page shortly."
             : "We'll publish it after a quick moderation check."}
         </p>
       </div>
@@ -63,7 +63,7 @@ export default function ReviewForm({ handle, productTitle }: Props) {
 
   if (!open) {
     return (
-      <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-ghost-dark" onClick={() => setOpen(true)}>
         Write a review
       </button>
     );
@@ -89,7 +89,7 @@ export default function ReviewForm({ handle, productTitle }: Props) {
               onMouseEnter={() => setHover(n)}
               onClick={() => setRating(n)}
             >
-              ★
+              â˜…
             </button>
           ))}
         </div>
@@ -116,7 +116,7 @@ export default function ReviewForm({ handle, productTitle }: Props) {
         <textarea name="body" rows={5} maxLength={3000} required />
       </label>
 
-      {/* Honeypot — hidden from people, irresistible to bots. */}
+      {/* Honeypot â€” hidden from people, irresistible to bots. */}
       <div className="rf-hp" aria-hidden="true">
         <label>
           Website
@@ -125,7 +125,7 @@ export default function ReviewForm({ handle, productTitle }: Props) {
       </div>
 
       <p className="muted rf-note">
-        Use the email from your order and your review is marked “Verified buyer” and published
+        Use the email from your order and your review is marked â€œVerified buyerâ€ and published
         right away. Other reviews are published after moderation.
       </p>
 
@@ -136,10 +136,10 @@ export default function ReviewForm({ handle, productTitle }: Props) {
       )}
 
       <div style={{ display: "flex", gap: 10 }}>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? "Submitting…" : "Submit review"}
+        <button type="submit" className="btn dark" disabled={busy}>
+          {busy ? "Submittingâ€¦" : "Submit review"}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)} disabled={busy}>
+        <button type="button" className="btn btn-ghost-dark" onClick={() => setOpen(false)} disabled={busy}>
           Cancel
         </button>
       </div>

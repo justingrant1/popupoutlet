@@ -1,65 +1,81 @@
+"use client";
+
 import Link from "next/link";
-import { RawProduct, money, imgPath, isOnSale, compareAtPrice, saleDiscountPct } from "@/lib/catalog";
-import { variantColor } from "@/lib/variants";
-import type { RatingSummary } from "@/lib/supabase";
+import type { CSSProperties } from "react";
+import { money, type StoreProduct } from "@/lib/store-types";
+import { gaEvent, gaItem } from "@/lib/analytics";
+import { useStore } from "./StoreProvider";
+import SaveButton from "./SaveButton";
+import Icon from "./Icon";
 
-function Stars({ rating }: { rating: number }) {
-  const full = Math.round(rating);
-  return <span className="stars">{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
-}
-
-/** `r` is the real rating from published reviews; omitted/undefined → no stars are shown. */
-export default function ProductCard({ p, r }: { p: RawProduct; r?: RatingSummary }) {
-  const sale = isOnSale(p);
-  const was = compareAtPrice(p);
-  const pct = saleDiscountPct(p);
-  const swatches = Array.from(
-    new Set(p.variants.map((v) => variantColor(p, v)).filter(Boolean))
-  );
-
+export function PriceLine({ p }: { p: StoreProduct }) {
   return (
-    <Link href={`/products/${p.handle}`} className="card">
-      <div className="thumb">
-        {sale && pct > 0 && <span className="tag-sale">−{pct}%</span>}
-        <img src={imgPath(p.variants[0]?.primary_image || "")} alt={p.title} loading="lazy" />
-      </div>
-      <div className="body">
-        <div className="type">{p.product_type}</div>
-        <div className="name">{p.title}</div>
-        {r && r.count > 0 && (
-          <div className="rating">
-            <Stars rating={r.rating} /> {r.rating.toFixed(1)} ({r.count})
-          </div>
-        )}
-        {swatches.length > 1 && (
-          <div className="swatches">
-            {swatches.map((c) => (
-              <span
-                key={c}
-                className="swatch"
-                title={c}
-                style={{ background: colorHex(c) }}
-              />
-            ))}
-          </div>
-        )}
-        <div className="price">
-          {money(p.price_min)}
-          {was && <span className="was">{money(was)}</span>}
-        </div>
-      </div>
-    </Link>
+    <span className="price">
+      {p.from && (
+        <>
+          <small>From</small>{" "}
+        </>
+      )}
+      {money(p.price)}
+      {p.old ? (
+        <>
+          {" "}
+          <del>{money(p.old)}</del>
+        </>
+      ) : null}
+    </span>
   );
 }
 
-function colorHex(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes("black")) return "#1a1a1a";
-  if (n.includes("silver")) return "#c8ccd1";
-  if (n.includes("white")) return "#f4f4f4";
-  if (n.includes("gold") || n.includes("brass")) return "#c9a227";
-  if (n.includes("bronze")) return "#8c6a3f";
-  if (n.includes("nickel") || n.includes("chrome") || n.includes("alumin")) return "#b8bcc2";
-  if (n.includes("grey") || n.includes("gray")) return "#8a8f98";
-  return "#999";
+export default function ProductCard({
+  p,
+  list,
+  index,
+  eager,
+}: {
+  p: StoreProduct;
+  list?: string;
+  index?: number;
+  eager?: boolean;
+}) {
+  const { openQuick } = useStore();
+  return (
+    <article className="card">
+      <Link
+        href={p.url}
+        onClick={() =>
+          gaEvent("select_item", {
+            item_list_name: list,
+            items: [gaItem(p, null, { item_list_name: list, index })],
+          })
+        }
+      >
+        <div className="photo" style={{ "--height": `${p.height}%` } as CSSProperties}>
+          <img
+            src={p.img}
+            alt={p.title}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            width={560}
+            height={560}
+          />
+        </div>
+        {p.badge ? <span className={"badge" + (p.old ? " offer" : "")}>{p.badge}</span> : null}
+        <h3>{p.name}</h3>
+        <p>{p.desc}</p>
+        <PriceLine p={p} />
+      </Link>
+      <div className="controls">
+        <SaveButton handle={p.handle} name={p.name} />
+        <button
+          type="button"
+          className="quick icon"
+          aria-label={`Quick view ${p.name}`}
+          onClick={() => openQuick(p.handle)}
+        >
+          <Icon name="plus" size={19} />
+        </button>
+      </div>
+    </article>
+  );
 }

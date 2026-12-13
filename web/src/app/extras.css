@@ -1,0 +1,86 @@
+/* Production-only blocks that the static reference does not contain (kept in the reference's visual language). */
+.display{margin:0}
+.muted{color:var(--sub)}
+.stars{color:#c98a12;letter-spacing:1px}
+
+/* Product description, key features, bundle, backorder notice */
+.about{padding:0 0 clamp(40px,4vw,70px);max-width:78ch}
+.about h2{font-size:clamp(1.5rem,2vw,2.2rem);margin:0 0 14px}
+.desc{color:#4a4945;line-height:1.7}
+.desc h2{font-size:1.5rem;margin:0 0 12px;color:var(--ink)}
+.desc h3{font-size:1.12rem;margin:26px 0 8px;color:var(--ink);letter-spacing:-.02em}
+.desc p,.desc li{font-size:1.02rem}.desc ul,.desc ol{padding-left:22px}.desc li{margin:5px 0}
+.desc a{text-decoration:underline;text-underline-offset:3px}
+.keylist{list-style:none;margin:20px 0 0;padding:0}
+.keylist li{position:relative;padding:9px 0 9px 28px;border-bottom:1px solid var(--line);color:#4a4945}
+.keylist li:before{content:"";position:absolute;left:3px;top:17px;width:11px;height:6px;border-left:2px solid #246944;border-bottom:2px solid #246944;transform:rotate(-45deg)}
+.bundle{border-top:1px solid var(--line);margin:22px 0 24px;padding-top:22px}
+.bundle h3{font-size:1.05rem;letter-spacing:-.02em;margin-bottom:12px}
+.bundle label{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:550}
+.bundle label .grow{color:var(--ink);font-size:.95rem;line-height:1.4}
+.bundle input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0;padding:0}
+.bundle img{width:58px;height:64px;object-fit:contain;mix-blend-mode:multiply;background:var(--mist);border-radius:6px}
+.bundle label span{font-weight:450;display:block;font-size:.93rem;color:var(--sub)}
+.bundle .grow{flex:1}
+.notice{margin:0 0 18px;background:#f6f4ed;border-radius:8px;padding:13px 16px;font-size:.92rem;color:#4a4636}
+.notice a{text-decoration:underline;text-underline-offset:3px}
+
+/* Reviews (existing verified-buyer system, restyled) */
+.reviews{padding:0 0 clamp(50px,5vw,90px)}
+.reviews h2{font-size:clamp(1.7rem,2.4vw,2.8rem);margin-bottom:18px}
+.review-summary{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.review-summary .big{font-size:3rem;font-weight:580;letter-spacing:-.04em;line-height:1}
+.review{border-top:1px solid var(--line);padding:20px 0}
+.review .top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.review .author{font-weight:600}.review .verified{color:#246944;font-size:.85rem;font-weight:560}
+.review .rtitle{font-weight:600;margin:8px 0 4px}.review .rbody{color:#4a4945;line-height:1.6}
+.review .date{color:var(--sub);font-size:.85rem;margin-top:6px}
+.review-form{background:#f7f6f3;border-radius:12px;padding:clamp(20px,2.4vw,36px);max-width:680px}
+.review-form h3{font-size:1.25rem;margin-bottom:12px;letter-spacing:-.02em}
+.review-form .rf-label{display:block;font-weight:540;font-size:.93rem;margin:14px 0 7px}
+.review-form .rf-row{display:flex;gap:14px;flex-wrap:wrap}.review-form .rf-row .rf-field{flex:1;min-width:200px}
+.review-form input[type=text],.review-form input[type=email],.review-form textarea{width:100%;border:1px solid #cececa;background:#fff;border-radius:7px;padding:12px;font:inherit}
+.review-form .rf-note{font-size:.87rem;margin:14px 0}
+.review-form .rf-error,.form-error{background:#fbeceb;border:1px solid #efc5c1;color:#8a1f14;border-radius:7px;padding:11px 14px;font-size:.9rem;margin:14px 0}
+.review-form .rf-hp,.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.star-picker{display:inline-flex;gap:2px}
+.star-picker button{font-size:2rem;line-height:1;padding:2px 5px;color:#cfcfca}.star-picker button.on{color:#c98a12}
+.review-form-done,.form-done{background:#f1f6f2;border:1px solid #cfe2d4;border-radius:12px;padding:20px 22px;max-width:680px}
+.review-form-done p,.form-done p{color:var(--sub);margin-top:6px}
+.reviews .btn{margin-top:6px}
+.btn-ghost-dark{border:1px solid #cfcfca}.btn-ghost-dark:hover{background:var(--mist)}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* Forms */
+#enquiry .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:520px){#enquiry .row2{grid-template-columns:1fr}}
+#enquiry .form-error{margin-top:14px}
+.field-error{color:#8a1f14;font-size:.84rem;margin-top:5px;display:block}
+
+/* Buying guide comparison table */
+.guide-table{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:.95rem}
+.guide-table th,.guide-table td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.guide-table th{font-weight:620;color:var(--ink)}.guide-table td{color:#4a4945}
+.guide-table a{font-weight:560;text-decoration:underline;text-underline-offset:3px}
+.table-scroll{overflow-x:auto;margin:0 0 60px}
+.guide-table-wrap h2{font-size:clamp(1.45rem,1.95vw,2.1rem);margin-bottom:14px}
+
+/* Checkout confirmation */
+.confirm{max-width:640px;margin:clamp(30px,6vw,90px) auto;text-align:center}
+.confirm .tick{width:60px;height:60px;border-radius:50%;background:#e8f3ec;color:#246944;display:grid;place-items:center;margin:0 auto 20px}
+.confirm h1{font-size:clamp(2rem,3.4vw,3.2rem);letter-spacing:-.04em;font-weight:550}
+.confirm p{color:var(--sub);margin:14px auto 26px;max-width:46ch}
+
+/* Consent banner (only rendered when NEXT_PUBLIC_CONSENT_REQUIRED=true) */
+.consent{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #15110c26;padding:18px 20px}
+.consent p{font-size:.92rem;color:#4a4945;line-height:1.5}.consent p a{text-decoration:underline;text-underline-offset:3px}
+.consent .acts{display:flex;gap:10px;margin-top:14px}.consent .btn{min-height:44px;padding:10px 18px;flex:1}
+@media(min-width:700px){.consent{left:auto;right:24px;bottom:24px}}
+.cart-error{background:#fbeceb;border:1px solid #efc5c1;color:#8a1f14;border-radius:7px;padding:11px 14px;font-size:.9rem;margin:0 0 16px}
+.promo-note{font-size:.85rem;color:var(--sub);margin-top:10px}
+
+/* width/height attributes reserve space (no layout shift) but must not beat the reference aspect-ratio crops */
+.trade-photo,.guide-intro img{height:auto}
+
+/* /cart and /saved fill from localStorage after hydration: reserve the height so the footer does not jump (CLS) */
+#cartPage,#savedPage{min-height:78vh}

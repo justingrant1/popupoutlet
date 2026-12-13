@@ -16,5 +16,9 @@ if (key?.startsWith("sk_test_") && process.env.VERCEL_ENV === "production") {
 }
 
 export function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  // Same apex -> www normalisation as src/lib/seo.ts, so Stripe success/cancel URLs and
+  // product image URLs never use a host that redirects.
+  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000")
+    .replace(/\/+$/, "")
+    .replace(/^https?:\/\/popupoutlet\.com$/i, "https://www.popupoutlet.com");
 }

@@ -1,67 +1,77 @@
 import type { Metadata } from "next";
-import { ADDRESS, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL } from "@/lib/seo";
+import Link from "next/link";
+import EnquiryForm from "@/components/EnquiryForm";
+import Icon from "@/components/Icon";
+import { ADDRESS, PHONE_DISPLAY, PHONE_TEL, SUPPORT_EMAIL, pageMeta } from "@/lib/seo";
+
+const DESC =
+  "Get in touch with the PopupOutlet team for order help, product questions, returns, and wholesale enquiries.";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description:
-    "Get in touch with the PopupOutlet team for order help, product questions, returns, and wholesale enquiries.",
-  alternates: { canonical: "/contact" },
+  description: DESC,
+  ...pageMeta("/contact", "Contact Us | PopupOutlet", DESC),
 };
 
 export default function ContactPage() {
   return (
-    <div className="container" style={{ maxWidth: 820, padding: "40px 20px 60px" }}>
-      <h1 style={{ fontSize: 34, letterSpacing: "-0.02em", marginBottom: 8 }}>Contact Us</h1>
-      <p className="muted" style={{ marginBottom: 24 }}>
-        We&apos;re here to help with orders, product questions, and returns.
-      </p>
-
-      <div className="desc">
-        <h3>Email</h3>
-        <p>
-          The fastest way to reach us is by email at{" "}
-          <a href={`mailto:${SUPPORT_EMAIL}`} style={{ textDecoration: "underline" }}>
-            {SUPPORT_EMAIL}
-          </a>
-          . We typically reply within 1 business day.
-        </p>
-
-        <h3>Phone</h3>
-        <p>
-          Call us at{" "}
-          <a href={`tel:${PHONE_TEL}`} style={{ textDecoration: "underline" }}>
-            {PHONE_DISPLAY}
-          </a>
-          .
-        </p>
-
-        <h3>Business address</h3>
-        <p>
-          PopupOutlet
-          <br />
-          {ADDRESS.street}
-          <br />
-          {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
-          <br />
-          United States
-        </p>
-
-        <h3>Customer support hours</h3>
-        <p>Monday–Friday, 9:00 AM – 5:00 PM ET (excluding US holidays).</p>
-
-        <h3>Order &amp; shipping questions</h3>
-        <p>
-          Include your order number in your message so we can help faster. See our{" "}
-          <a href="/shipping" style={{ textDecoration: "underline" }}>Shipping Policy</a> and{" "}
-          <a href="/returns" style={{ textDecoration: "underline" }}>Returns &amp; Refunds</a> for
-          quick answers.
-        </p>
-
-        <h3>Wholesale &amp; trade</h3>
-        <p>
-          Interested in bulk or trade pricing for your business or project? Email us with details
-          and we&apos;ll get back to you with a quote.
-        </p>
+    <div className="wrap page-wrap">
+      <div className="crumb">
+        <Link href="/">Home</Link>
+        <i><Icon name="down" size={15} /></i>
+        <span>Contact Us</span>
+      </div>
+      <div className="reach">
+        <div>
+          <h1>Contact Us</h1>
+          <p className="lead">
+            We&apos;re here to help with orders, product questions, and returns. The fastest way to reach us is by
+            email at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. We typically reply within 1 business day.
+          </p>
+          <div className="reach-list">
+            <div>
+              <i><Icon name="email" /></i>
+              <div>
+                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+              </div>
+            </div>
+            <div>
+              <i><Icon name="phone" /></i>
+              <div>
+                <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
+                <p>
+                  Customer support hours: Monday–Friday, 9:00 AM – 5:00 PM ET
+                  <br />
+                  (excluding US holidays)
+                </p>
+              </div>
+            </div>
+            <div>
+              <i><Icon name="pin" /></i>
+              <div>
+                PopupOutlet
+                <p>
+                  {ADDRESS.street}
+                  <br />
+                  {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postalCode}
+                  <br />
+                  United States
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="lead" style={{ marginTop: 0 }}>
+            <strong>Order &amp; shipping questions:</strong> include your order number so we can help faster. See our{" "}
+            <Link href="/shipping">Shipping Policy</Link> and <Link href="/returns">Returns &amp; Refunds</Link> for
+            quick answers.
+          </p>
+          <p className="lead">
+            <strong>Wholesale &amp; trade:</strong> interested in bulk or trade pricing for your business or project?{" "}
+            <Link className="link" href="/trade">Ask about trade pricing</Link> and we&apos;ll get back to you with a
+            quote.
+          </p>
+        </div>
+        <EnquiryForm kind="contact" />
       </div>
     </div>
   );

@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import ProductCard from "@/components/ProductCard";
+import CollectionBrowser from "@/components/CollectionBrowser";
+import TradeBand from "@/components/TradeBand";
 import JsonLd from "@/components/JsonLd";
+import Icon from "@/components/Icon";
 import { CATEGORIES, productsInCategory, imgPath } from "@/lib/catalog";
-import { absUrl } from "@/lib/seo";
-import { ratingSummaries } from "@/lib/supabase";
+import { storeProducts } from "@/lib/store";
+import { COLLECTION_ART } from "@/lib/merch";
+import { absUrl, pageMeta } from "@/lib/seo";
 
-export const revalidate = 600; // pick up newly published reviews within 10 minutes
+export const revalidate = 600;
 
 export function generateStaticParams() {
   return CATEGORIES.filter((c) => c.slug !== "all").map((c) => ({ slug: c.slug }));
@@ -25,21 +28,32 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: `${cat.label} Pop-Up Outlets`,
     description,
-    alternates: { canonical: `/collections/${cat.slug}` },
-    openGraph: {
-      type: "website",
-      title: `${cat.label} Pop-Up Outlets | PopupOutlet`,
-      description,
-      url: absUrl(`/collections/${cat.slug}`),
-    },
+    ...pageMeta(`/collections/${cat.slug}`, `${cat.label} Pop-Up Outlets | PopupOutlet`, description),
   };
 }
 
-export default async function CollectionPage({ params }: { params: { slug: string } }) {
+const EXPLORE: Record<string, string[]> = {
+  all: ["gas-strut", "motorized", "hubbell"],
+  "gas-strut": ["motorized", "hubbell", "point-pod"],
+  motorized: ["gas-strut", "hubbell", "point-pod"],
+  hubbell: ["gas-strut", "motorized", "point-pod"],
+  "point-pod": ["gas-strut", "motorized", "hubbell"],
+  accessories: ["gas-strut", "motorized", "hubbell"],
+  sale: ["gas-strut", "motorized", "hubbell"],
+};
+
+export default function CollectionPage({ params }: { params: { slug: string } }) {
   const cat = CATEGORIES.find((c) => c.slug === params.slug);
   if (!cat) notFound();
-  const products = productsInCategory(params.slug);
-  const ratings = await ratingSummaries();
+
+  const inCat = new Set(productsInCategory(params.slug).map((p) => p.handle));
+  const products = storeProducts().filter((p) => inCat.has(p.handle));
+  const art = COLLECTION_ART[cat.slug];
+  const intro = art?.intro || collectionDescription(cat.label, products.length);
+  const saleArt = cat.slug === "sale" ? products[0] : undefined;
+  const explore = (EXPLORE[cat.slug] || EXPLORE.all)
+    .map((s) => CATEGORIES.find((c) => c.slug === s))
+    .filter((c): c is NonNullable<typeof c> => !!c);
 
   const collectionLd = {
     "@context": "https://schema.org",
@@ -50,12 +64,12 @@ export default async function CollectionPage({ params }: { params: { slug: strin
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: products.length,
-      itemListElement: products.slice(0, 30).map((p, i) => ({
+      itemListElement: productsInCategory(params.slug).slice(0, 30).map((p, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: absUrl(`/products/${p.handle}`),
         name: p.title,
-        image: absUrl(imgPath(p.variants[0]?.primary_image || "")),
+        image: absUrl(encodeURI(imgPath(p.variants[0]?.primary_image || ""))),
       })),
     },
   };
@@ -70,27 +84,52 @@ export default async function CollectionPage({ params }: { params: { slug: strin
   };
 
   return (
-    <section className="section">
+    <div id="collection">
       <JsonLd data={[collectionLd, breadcrumbLd]} />
-      <div className="container">
-        <div className="breadcrumb">
-          <Link href="/">Home</Link> / <span>{cat.label}</span>
+      <div className="collection-top">
+        <div className="wrap">
+          <div className="collection-title">
+            <div className="crumb">
+              <Link href="/">Home</Link>
+              <i><Icon name="down" size={15} /></i>
+              <span>{cat.label}</span>
+            </div>
+            <h1>{cat.label}</h1>
+            <p>{intro}</p>
+          </div>
         </div>
-        <div className="section-head" style={{ marginTop: 12 }}>
-          <h1>{cat.label}</h1>
-          <span className="muted">{products.length} products</span>
+        <div className="collection-art">
+          {art?.scene ? (
+            <img src={`/scenes/${art.scene}.webp`} alt="" className={art.scene} width={1983} height={793} fetchPriority="high" />
+          ) : saleArt ? (
+            <img src={saleArt.img} alt={saleArt.title} className="sale-photo" width={560} height={560} />
+          ) : null}
         </div>
+      </div>
 
+      <section className="wrap listing" aria-label="Products">
         {products.length === 0 ? (
           <p className="muted">No products in this collection yet.</p>
         ) : (
-          <div className="grid">
-            {products.map((p) => (
-              <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
-            ))}
-          </div>
+          <CollectionBrowser products={products} list={`${cat.label} Pop-Up Outlets`} />
         )}
+      </section>
+
+      <div className="wrap collection-nav">
+        <h2>Explore more</h2>
+        <div className="other-collections">
+          {explore.map((c) => {
+            const a = COLLECTION_ART[c.slug];
+            return (
+              <Link key={c.slug} href={`/collections/${c.slug}`}>
+                {a?.scene && <img loading="lazy" src={`/scenes/${a.scene}.webp`} className={a.scene} alt="" width={1983} height={793} />}
+                <strong>{c.label}</strong>
+              </Link>
+            );
+          })}
+        </div>
       </div>
-    </section>
+      <TradeBand />
+    </div>
   );
 }

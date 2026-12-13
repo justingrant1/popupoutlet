@@ -41,7 +41,7 @@ Edit `web/.env.local` (already scaffolded):
 > 💳 **Test vs. live Stripe keys:** `sk_test_…` / `pk_test_…` keys run Stripe in test mode —
 > Apple Pay shows "(won't be charged)" and **no real money moves**. For production (Vercel)
 > use `sk_live_…`, `pk_live_…` and the signing secret from a **live-mode** webhook endpoint
-> (`https://popupoutlet.com/api/webhook`, event `checkout.session.completed`). Keep test
+> (`https://www.popupoutlet.com/api/webhook`, event `checkout.session.completed`). Keep test
 > keys only in your local `.env.local`. `NEXT_PUBLIC_*` variables must be saved as **Config**
 > (not Secret) in Vercel, and you must redeploy after changing env vars.
 > In production the webhook rejects requests when `STRIPE_WEBHOOK_SECRET` is missing.
@@ -104,7 +104,7 @@ change the amount charged.
 The app auto-generates a Google Merchant product feed from `catalog.json` at:
 
 ```
-https://popupoutlet.com/feed.xml
+https://www.popupoutlet.com/feed.xml
 ```
 
 It emits **one entry per variant** (color / power / mount type), grouped with `item_group_id`.
@@ -123,12 +123,12 @@ color and stock status Google crawls match the feed exactly. Fields: unique `tit
   `src/data/catalog.json` and it will be emitted as `g:gtin` automatically.
 
 ### One-time setup (done outside the code)
-1. **Domain:** point `popupoutlet.com` at Vercel (Settings → Domains) and set
-   `NEXT_PUBLIC_SITE_URL=https://popupoutlet.com` so all feed URLs are absolute.
+1. **Domain:** point `www.popupoutlet.com` (primary; the apex redirects to it) at Vercel (Settings → Domains) and set
+   `NEXT_PUBLIC_SITE_URL=https://www.popupoutlet.com` so all feed URLs are absolute.
 2. **Google Search Console:** add + verify the domain (also speeds up SEO indexing).
 3. **Google Merchant Center:** create an account, then verify/claim the same domain.
 4. **Add the feed:** Merchant Center → *Products → Feeds → Add* → *Scheduled fetch*,
-   URL = `https://popupoutlet.com/feed.xml`, fetch daily.
+   URL = `https://www.popupoutlet.com/feed.xml`, fetch daily.
 5. **Account-level policies:** set **Shipping** (free US shipping) and **Return policy**
    (30-day) to match the `/shipping` and `/returns` pages. Merchant Center requires
    visible Shipping, Returns, Contact and Privacy pages — these live at `/shipping`,

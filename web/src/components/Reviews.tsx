@@ -1,9 +1,9 @@
-import { publishedReviews, type RatingSummary } from "@/lib/supabase";
+﻿import { publishedReviews, type RatingSummary } from "@/lib/supabase";
 import ReviewForm from "./ReviewForm";
 
 function Stars({ rating }: { rating: number }) {
   const full = Math.round(rating);
-  return <span className="stars">{"★".repeat(full)}{"☆".repeat(5 - full)}</span>;
+  return <span className="stars">{"â˜…".repeat(full)}{"â˜†".repeat(5 - full)}</span>;
 }
 
 export default async function Reviews({
@@ -19,7 +19,7 @@ export default async function Reviews({
 
   if (!reviews.length) {
     return (
-      <div className="container reviews" id="reviews">
+      <div className="reviews" id="reviews">
         <h2>Customer reviews</h2>
         <p className="muted" style={{ marginBottom: 16 }}>
           There are no reviews yet. Bought this product? Be the first to share your experience.
@@ -33,7 +33,7 @@ export default async function Reviews({
   const count = summary?.count ?? reviews.length;
 
   return (
-    <div className="container reviews" id="reviews">
+    <div className="reviews" id="reviews">
       <h2>Customer reviews</h2>
       <div className="review-summary">
         <div className="big">{avg.toFixed(1)}</div>
@@ -48,7 +48,7 @@ export default async function Reviews({
         <div className="review" key={r.id}>
           <div className="top">
             <span className="author">{r.author}</span>
-            {r.verified && <span className="verified">✓ Verified buyer</span>}
+            {r.verified && <span className="verified">âœ“ Verified buyer</span>}
           </div>
           <Stars rating={r.rating} />
           <div className="rtitle">{r.title}</div>

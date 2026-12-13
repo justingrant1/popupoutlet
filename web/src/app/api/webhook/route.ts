@@ -33,6 +33,8 @@ export async function POST(req: NextRequest) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as any;
     try {
+      // SKIP_SUPABASE_ORDERS=true is for local/staging tests that must not touch the orders database.
+      if (process.env.SKIP_SUPABASE_ORDERS === "true") throw new Error("order recording disabled");
       const sb = supabaseAdmin();
       await sb
         .from("orders")

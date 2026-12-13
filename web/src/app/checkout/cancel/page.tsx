@@ -1,17 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { NOINDEX } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Checkout canceled",
+  ...NOINDEX,
+};
 
 export default function CancelPage() {
   return (
-    <section className="section">
-      <div className="container center" style={{ maxWidth: 560 }}>
+    <div className="wrap page-wrap">
+      <div className="confirm">
         <h1>Checkout canceled</h1>
-        <p className="muted">
-          No worries — your cart has been saved. You can pick up right where you left off.
+        <p>No worries — your cart has been saved. You can pick up right where you left off.</p>
+        <Link className="btn gold" href="/cart">Return to cart</Link>
+        <p style={{ marginTop: 0 }}>
+          <Link className="link" href="/collections/all">Continue shopping</Link>
         </p>
-        <Link href="/" className="btn btn-primary" style={{ marginTop: 16 }}>
-          Return to store
-        </Link>
       </div>
-    </section>
+    </div>
   );
 }

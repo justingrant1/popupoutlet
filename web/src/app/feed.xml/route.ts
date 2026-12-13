@@ -12,7 +12,7 @@ import { SITE_URL } from "@/lib/seo";
 /**
  * Google Merchant Center product feed (RSS 2.0).
  * Submit this URL in Merchant Center → Products → Add products → Scheduled fetch:
- *   https://popupoutlet.com/feed.xml
+ *   https://www.popupoutlet.com/feed.xml
  *
  * One <item> per variant, grouped by item_group_id. Every item links to its own variant URL
  * (/products/<handle>?variant=<SKU>) so the landing page shows the exact price, color and stock

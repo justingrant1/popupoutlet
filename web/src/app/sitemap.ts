@@ -11,6 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absUrl("/returns"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: absUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: absUrl("/contact"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    // New indexable pages (owner-approved). /cart, /saved and /checkout/* are noindex and never listed.
+    { url: absUrl("/buying-guide"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: absUrl("/trade"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
   ];
 
 

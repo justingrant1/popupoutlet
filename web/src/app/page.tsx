@@ -1,93 +1,98 @@
 import type { Metadata } from "next";
-import ProductCard from "@/components/ProductCard";
+import Link from "next/link";
+import Grid from "@/components/Grid";
+import HeroCarousel from "@/components/HeroCarousel";
+import CompareButton from "@/components/CompareButton";
+import TradeBand from "@/components/TradeBand";
 import JsonLd from "@/components/JsonLd";
-import { allProducts, productsInCategory, imgPath } from "@/lib/catalog";
-import { absUrl } from "@/lib/seo";
-import { ratingSummaries } from "@/lib/supabase";
+import { allProducts, imgPath } from "@/lib/catalog";
+import { storeProducts, featuredProducts } from "@/lib/store";
+import { HERO_SLIDES } from "@/lib/merch";
+import { absUrl, pageMeta, SITE_DESCRIPTION } from "@/lib/seo";
+
+const TITLE = "PopupOutlet — Premium Pop-Up Power Outlets & USB-C Charging";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  // Title and description are the original production values (see url-map.csv); only the layout
+  // markup changed. The page-level helper sets the one canonical + og:url for this URL.
+  title: { absolute: TITLE },
+  description: SITE_DESCRIPTION,
+  ...pageMeta("/", TITLE, SITE_DESCRIPTION),
 };
 
-export const revalidate = 600; // pick up newly published reviews within 10 minutes
+export default function HomePage() {
+  const all = storeProducts();
+  const featured = featuredProducts();
+  const urls = Object.fromEntries(all.map((p) => [p.handle, p.url]));
 
-export default async function HomePage() {
-  const ratings = await ratingSummaries();
-  const products = allProducts();
-  const bestSellers = productsInCategory("gas-strut").slice(0, 4);
-
-  // ItemList structured data helps Google understand the storefront catalog.
+  // ItemList structured data (unchanged from production): every catalog product, canonical URLs.
   const itemListLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Pop-Up Power Outlets",
-    itemListElement: products.slice(0, 30).map((p, i) => ({
+    itemListElement: allProducts().slice(0, 30).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: absUrl(`/products/${p.handle}`),
       name: p.title,
-      image: absUrl(imgPath(p.variants[0]?.primary_image || "")),
+      image: absUrl(encodeURI(imgPath(p.variants[0]?.primary_image || ""))),
     })),
   };
-
 
   return (
     <>
       <JsonLd data={itemListLd} />
-      <section className="hero">
+      <HeroCarousel slides={HERO_SLIDES} urls={urls} />
 
-        <div className="container center">
-          <span className="pill">UL-Approved • Free US Shipping</span>
-          <h1>Power that rises to the occasion.</h1>
-          <p>
-            Premium flush-mount pop-up outlets with 65W USB-C fast charging, wireless Qi and
-            ambient LED light — hidden until you need them.
-          </p>
-          <div style={{ display: "flex", gap: 12 }}>
-            <a href="#catalog" className="btn btn-primary">Shop all outlets</a>
-            <a href="/collections/sale" className="btn btn-ghost">View sale</a>
-          </div>
+      <section id="catalog" className="wrap">
+        <div className="sectionhead">
+          <h2 id="shelf">Featured outlets</h2>
+          <Link className="link" href="/collections/all">View all products</Link>
+        </div>
+        <Grid products={featured} list="Featured outlets" eagerCount={4} />
+      </section>
+
+
+      <section id="guide" className="wrap">
+        <div className="guide-img">
+          <img src="/scenes/v15-office.webp" alt="V15 outlet raised above a wood desktop" loading="lazy" width={1983} height={793} />
+        </div>
+        <div className="guide-copy">
+          <h2>
+            Which outlet fits <br />
+            your space?
+          </h2>
+          <details open>
+            <summary>Choose how it opens</summary>
+            <p>
+              Press the lid and a gas strut gently raises the outlet. A motorized model moves up and down at a touch.
+              Hubbell’s spring lift, as on the{" "}
+              <Link href="/products/hubbell-tri-power-countertop-pop-up-receptacle">Tri-Power</Link> and{" "}
+              <Link href="/products/hubbell-dual-sided-pop-up-electrical-outlet">Dual-Sided</Link>, keeps the outlet low
+              above the counter.
+            </p>
+          </details>
+          <details>
+            <summary>Match your devices</summary>
+            <p>
+              For a laptop, compare the V16 and the 65W <Link href="/products/point-pod-connect-kitchen-pop-up-outlet?variant=PPCV815PDB">Point Pod</Link>. For a phone, look for a Qi charging pad. The V15
+              gives you four AC outlets for a shared workspace. Installing near a sink? A{" "}
+              <Link href="/products/gfci-adapter">GFCI adapter</Link> adds ground-fault protection.
+            </p>
+          </details>
+          <details>
+            <summary>Check the fit</summary>
+            <p>
+              The V15 uses an 80 mm cutout and the V16 uses 100 mm. Check the exact model’s mounting template and the
+              space below your counter before ordering. Point Pod installs use a{" "}
+              <Link href="/products/hole-saw-4-for-point-pod">4 in hole saw</Link>.
+            </p>
+          </details>
+          <CompareButton className="btn dark">Compare models</CompareButton>
         </div>
       </section>
 
-      <div className="container">
-        <div className="trust">
-          <div className="item"><b>65W USB-C</b><span>Laptop-class charging</span></div>
-          <div className="item"><b>Wireless Qi</b><span>Drop-and-charge pad</span></div>
-          <div className="item"><b>Flush mount</b><span>Disappears when closed</span></div>
-          <div className="item"><b>UL approved</b><span>Certified & safe</span></div>
-        </div>
-      </div>
-
-      {bestSellers.length > 0 && (
-        <section className="section">
-          <div className="container">
-            <div className="section-head">
-              <h2>Best sellers</h2>
-              <a href="#catalog" className="muted">View all →</a>
-            </div>
-            <div className="grid">
-              {bestSellers.map((p) => (
-                <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section" id="catalog">
-        <div className="container">
-          <div className="section-head">
-            <h2>All products</h2>
-            <span className="muted">{products.length} products</span>
-          </div>
-          <div className="grid">
-            {products.map((p) => (
-              <ProductCard key={p.handle} p={p} r={ratings[p.handle]} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <TradeBand />
     </>
   );
 }

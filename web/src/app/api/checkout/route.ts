@@ -67,18 +67,31 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    line_items,
-    shipping_address_collection: { allowed_countries: ["US", "CA", "GB", "AU"] },
-    automatic_tax: { enabled: false },
-    success_url: `${siteUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${siteUrl()}/checkout/cancel`,
-    metadata: { source: "popupoutlet" },
-  });
+  let session;
+  try {
+    session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      line_items,
+      shipping_address_collection: { allowed_countries: ["US", "CA", "GB", "AU"] },
+      automatic_tax: { enabled: false },
+      // Shoppers can enter a Stripe promotion code on the hosted checkout page.
+      allow_promotion_codes: true,
+      success_url: `${siteUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl()}/checkout/cancel`,
+      metadata: { source: "popupoutlet" },
+    });
+  } catch (err) {
+    console.error("[checkout] Stripe session creation failed:", (err as Error)?.message);
+    return NextResponse.json(
+      { error: "We couldn't start checkout right now. Please try again in a moment." },
+      { status: 502 }
+    );
+  }
 
   // Record a pending order (best-effort; ignore if Supabase not configured).
+  // SKIP_SUPABASE_ORDERS=true is for local/staging tests that must not touch the orders database.
   try {
+    if (process.env.SKIP_SUPABASE_ORDERS === "true") throw new Error("order recording disabled");
     const sb = supabaseAdmin();
     const { data: order } = await sb
       .from("orders")
