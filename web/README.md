@@ -99,6 +99,36 @@ change the amount charged.
    `checkout.session.completed`, and set its signing secret as `STRIPE_WEBHOOK_SECRET`.
 ```
 
+## SEO plumbing
+
+**Sitemaps** - `/sitemap.xml` is a sitemap *index*; one child sitemap per template:
+`/sitemap-pages.xml`, `/sitemap-collections.xml`, `/sitemap-products.xml`. All are built from
+`src/lib/sitemaps.ts`. Submit each child in Search Console so *Indexing > Pages* can be filtered per
+template. `<lastmod>` values are hand-edited constants in `sitemaps.ts` - bump one only when that
+page's content really changes (never `new Date()`). `priority`/`changefreq` are not emitted.
+Adding a page: add its path to `PAGE_UPDATED` (static pages) - products and collections are automatic.
+
+**IndexNow** - key lives in `src/lib/seo.ts` (`INDEXNOW_KEY`) and as `public/<key>.txt`. After a
+production deploy run, from `web/`:
+```bash
+npm run indexnow                               # every sitemap URL
+npm run indexnow -- /products/gfci-adapter     # only specific paths
+npm run indexnow -- --dry-run                  # preview
+```
+It reaches Bing, Yandex, Seznam, Naver, Yep etc. - **not Google** (use Search Console for that).
+
+**Structured data** - `layout.tsx` emits Organization + WebSite (name + alternateName). Add real
+profile URLs (LinkedIn, YouTube, X, GitHub...) to `SOCIAL_PROFILES` in `src/lib/seo.ts` once they
+exist and they appear as `sameAs` automatically.
+
+**Icons / share image** - static files in `src/app/`: `icon.svg`, `icon.png` (192px), `apple-icon.png`
+(180px, also the Organization logo) and `opengraph-image.png` (default 1200x630 link preview). Next.js
+wires them into `<head>` automatically. Regenerate the PNGs on Windows with
+`powershell -File web/scripts/make-brand-images.ps1`.
+
+**Analytics** - GA4 plus `@vercel/analytics` (cookieless). Enable the latter once in Vercel >
+Analytics. Smoke test a build with `python seo/check.py http://localhost:3000`.
+
 ## Get products on Google Shopping (free listings)
 
 The app auto-generates a Google Merchant product feed from `catalog.json` at:

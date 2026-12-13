@@ -9,7 +9,8 @@ Derived from the supplied new/seo/check.py (left untouched). Differences:
     are then expected on popupoutlet.com, so a www build is EXPECTED to fail only on the host).
   * also verifies: exactly one canonical, og:url == canonical, no apex-host URLs left in the HTML,
     JSON-LD parses, no noindex, exactly one H1, no links into the reference preview.
-  * new indexable pages and noindex utility pages are checked, plus robots.txt and sitemap.xml.
+  * new indexable pages and noindex utility pages are checked, plus robots.txt and the sitemap
+    index with its child sitemaps (no priority/changefreq, no auto-stamped lastmod).
 """
 import csv
 import json
@@ -129,6 +130,8 @@ def check(row, base, host):
 EXTRA = [
     ("/buying-guide", True),
     ("/trade", True),
+    ("/about", True),
+    ("/collections/all", True),
     ("/cart", False),
     ("/saved", False),
     ("/checkout/success", False),
@@ -168,8 +171,38 @@ def check_machine_files(base, rows, host):
         issues.append("robots.txt blocks /checkout (its noindex could not be read)")
     if "Disallow: /api/" not in robots:
         issues.append("robots.txt no longer blocks /api/")
-    _, _, sm = fetch(base, "/sitemap.xml")
-    locs = {l.rstrip("/") for l in re.findall(r"<loc>([^<]+)</loc>", sm)}
+    # /sitemap.xml must be a sitemap INDEX listing one child sitemap per template.
+    _, _, index = fetch(base, "/sitemap.xml")
+    if "<sitemapindex" not in index:
+        issues.append("/sitemap.xml is not a sitemap index")
+    children = [urlsplit(l).path for l in re.findall(r"<loc>([^<]+)</loc>", index)]
+    for want in ("/sitemap-pages.xml", "/sitemap-collections.xml", "/sitemap-products.xml"):
+        if want not in children:
+            issues.append(f"sitemap index missing {want}")
+    if f"Sitemap: {host}/sitemap.xml" not in robots:
+        issues.append("robots.txt must list the sitemap index")
+    locs = set()
+    lastmods = []
+    for child in children:
+        status, headers, sm = fetch(base, child)
+        if status != 200 or "<urlset" not in sm:
+            issues.append(f"{child} status {status} / not a urlset")
+            continue
+        if re.search(r"<(priority|changefreq)>", sm):
+            issues.append(f"{child} emits priority/changefreq (Google ignores them)")
+        urls = re.findall(r"<loc>([^<]+)</loc>", sm)
+        if len(urls) > 50000:
+            issues.append(f"{child} over 50,000 URLs")
+        locs.update(l.rstrip("/") for l in urls)
+        lastmods.extend(re.findall(r"<lastmod>([^<]+)</lastmod>", sm))
+    # A lastmod that carries a time-of-day is almost certainly `new Date()` stamped at build time.
+    if any("T" in d for d in lastmods):
+        issues.append("lastmod has a time component - looks auto-stamped, not a real content date")
+    if lastmods and len(set(lastmods)) == 1 and len(lastmods) > 3:
+        issues.append("every URL has the identical lastmod - verify it is a real content date")
+    for need in ("/collections/all", "/about"):
+        if host + need not in locs:
+            issues.append(f"sitemaps missing {need}")
     expected = {r["canonical"].rstrip("/") for r in rows}
     missing = sorted(e for e in expected if e not in locs and e != host)
     if missing:

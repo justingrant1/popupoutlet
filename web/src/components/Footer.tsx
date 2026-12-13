@@ -30,6 +30,7 @@ export default function Footer() {
           <div>
             <h3>Support</h3>
             <Link href="/buying-guide">Buying guide</Link>
+            <Link href="/about">About us</Link>
             <Link href="/shipping">Shipping</Link>
             <Link href="/returns">Returns &amp; refunds</Link>
             <Link href="/contact">Contact us</Link>

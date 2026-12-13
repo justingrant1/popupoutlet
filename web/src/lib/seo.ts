@@ -48,6 +48,24 @@ export const RETURN_POLICY_LD = {
 
 export const SITE_NAME = "PopupOutlet";
 
+/** Other ways people write the brand; feeds WebSite `alternateName` (Google's site-name input). */
+export const SITE_ALTERNATE_NAMES = ["Popup Outlet", "PopupOutlet.com"];
+
+/**
+ * Profiles you own on other sites (LinkedIn company page, YouTube, X, GitHub, ...), as full URLs.
+ * Emitted as Organization `sameAs`. Leave empty until the profiles exist - never add placeholders.
+ */
+export const SOCIAL_PROFILES: string[] = [];
+
+/** Square logo used in Organization markup: src/app/apple-icon.png (180x180), served at this path. */
+export const LOGO_PATH = "/apple-icon.png";
+
+/**
+ * IndexNow key (8-128 chars: letters, digits, dashes). The same string must exist as
+ * web/public/<key>.txt containing only the key. Not a secret - it is public by design.
+ */
+export const INDEXNOW_KEY = "484ccc81bb7fc328040bb5af7244061f";
+
 export const SITE_DESCRIPTION =
   "Premium flush-mount pop-up power outlets with 65W USB-C fast charging, wireless Qi and ambient LED light for kitchens, islands, desks and workspaces. UL-approved with free US shipping.";
 

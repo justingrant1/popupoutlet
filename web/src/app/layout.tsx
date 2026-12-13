@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import "./ref.css";
 import "./extras.css";
@@ -16,10 +17,14 @@ import { MODEL_ORDER } from "@/lib/merch";
 import {
   SITE_URL,
   SITE_NAME,
+  SITE_ALTERNATE_NAMES,
   SITE_DESCRIPTION,
+  SOCIAL_PROFILES,
+  LOGO_PATH,
   SUPPORT_EMAIL,
   PHONE_TEL,
   ADDRESS,
+  absUrl,
 } from "@/lib/seo";
 
 // DM Sans (SIL OFL, see ./fonts/OFL.txt) self-hosted: no third-party font request, swap + preload.
@@ -84,11 +89,21 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+const ORG_ID = `${SITE_URL}/#organization`;
+
 const orgLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": ORG_ID,
   name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
   url: SITE_URL,
+  logo: {
+    "@type": "ImageObject",
+    url: absUrl(LOGO_PATH),
+    width: 180,
+    height: 180,
+  },
   description: SITE_DESCRIPTION,
   email: SUPPORT_EMAIL,
   telephone: PHONE_TEL,
@@ -110,19 +125,20 @@ const orgLd = {
       availableLanguage: "English",
     },
   ],
-  sameAs: [] as string[],
+  // Only emitted once real profiles exist (see SOCIAL_PROFILES in lib/seo.ts).
+  ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
 };
 
+// Google's site-name input: name + alternateName on the homepage. (The old SearchAction sitelinks
+// search box is no longer shown by Google, so it is not emitted.)
 const siteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
   name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAMES,
   url: SITE_URL,
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE_URL}/collections/all?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
+  publisher: { "@id": ORG_ID },
 };
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-FFG2NDSVDF";
@@ -172,6 +188,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {CONSENT_REQUIRED ? <ConsentBanner /> : null}
           </StoreProvider>
         </CartProvider>
+        {/* First-party, cookieless page-view analytics (enable under Vercel > Analytics). */}
+        <Analytics />
       </body>
     </html>
   );
